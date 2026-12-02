@@ -55,7 +55,7 @@ export default function Home() {
             {services.map(({ id, title, icon: Icon, description }, index) => (
               <article className={'card tone' + index} key={title}>
                 <div className="cardIcon"><Icon size={26} strokeWidth={1.7} /></div>
-                <h3>{title}</h3><p>{description}</p><div className="rates">{pricing[id].tiers.map(([kg, price]) => <span key={kg}>Up to {kg} kg · ₹{price}</span>)}</div>
+                <h3>{title}</h3><p>{description}</p><div className="rates">{id === 'wash' ? <><span>Up to 6.5 kg · 1 wash · ₹140</span><span>6.6–12.4 kg · 2 washes · ₹280</span><span>12.5–18.4 kg · 3 washes · ₹420</span><span>Each additional wash · ₹140</span></> : pricing[id].tiers.map(([kg, price]) => <span key={kg}>Up to {kg} kg · ₹{price}</span>)}</div>
                 <a href="#request" onClick={() => setService(id)}>Price this service <ArrowRight size={17} /><span className="sr"> for {title}</span></a>
               </article>
             ))}

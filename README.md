@@ -15,11 +15,16 @@ A full-stack Next.js + Supabase laundromat storefront, drop-off slot booking, an
 
 | Service | Load weight | Total |
 | --- | --- | --- |
-| Basic wash | Up to 7 kg | INR 140 |
-| Basic wash | Above 7 kg and up to 12 kg | INR 240 |
+| Basic wash | Up to 6.5 kg (1 wash) | INR 140 |
+| Basic wash | 6.6–12.4 kg (2 washes, 12 kg billing capacity) | INR 280 |
+| Basic wash | 12.5–18.4 kg (3 washes) | INR 420 |
+| Basic wash | Each subsequent 6 kg band | Additional INR 140 |
 | Drying | Up to 4 kg | INR 170 |
 
 Prices are calculated server-side per load in 0.1 kg increments.
+At 12.5 kg, 18.5 kg, and subsequent 6 kg boundaries, the next wash applies. Basic-wash input is capped at 600 kg per order; drying retains its 4 kg maximum. Run `node --test lib/pricing.test.mjs` to verify boundaries.
+
+Checkout collects name, mobile and email in that order. Apply `supabase/customer-email.sql` before using this checkout. Email delivery and post-email QR display are pending selection/configuration of the email sender and QR destination; entering an email alone does not send a message.
 
 ## Environment Variables
 

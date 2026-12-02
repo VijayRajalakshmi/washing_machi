@@ -17,16 +17,18 @@ export async function POST(request) {
   const { service, weight, payment } = body ?? {};
   const name = typeof body?.name === 'string' ? body.name.trim() : '';
   const phone = typeof body?.phone === 'string' ? body.phone.trim() : '';
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
   const tier = quote(service, weight);
   if (!tier || !name || name.length > 80 || !/^(?:\+91[ -]?)?[6-9]\d{9}$/.test(phone) ||
+      email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       !['demo', 'counter', 'razorpay'].includes(payment)) {
-    return Response.json({ error: 'Check the load weight, name and Indian mobile number.' }, { status: 400 });
+    return Response.json({ error: 'Check the load weight, name, Indian mobile number and email address.' }, { status: 400 });
   }
 
   const order = {
     id: randomUUID(),
     createdAt: new Date().toISOString(),
-    service, weight, name, phone, payment,
+    service, weight, name, phone, email, payment,
     price: tier[1],
     currency: 'INR',
     paymentStatus: ({ demo: 'simulated', counter: 'due_at_counter', razorpay: 'pending' })[payment],

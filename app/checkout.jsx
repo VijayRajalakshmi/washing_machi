@@ -76,7 +76,7 @@ export default function Checkout({ service, setService }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           service, weight: Number(weight), name: fields.get('name'),
-          phone: fields.get('phone'), payment: fields.get('payment'),
+          phone: fields.get('phone'), email: fields.get('email'), payment: fields.get('payment'),
         }),
       });
       const result = await response.json();
@@ -103,23 +103,30 @@ export default function Checkout({ service, setService }) {
           <strong>Order saved</strong>
           <p className="orderId">Order {order.id}</p>
           <p>₹{order.price} · {order.paymentStatus === 'simulated' ? 'Payment simulated' : order.paymentStatus === 'paid' ? 'Payment confirmed' : order.paymentStatus === 'pending' ? 'Payment confirmation pending' : 'Due at counter'}</p>
+          {!['paid', 'paid_at_counter', 'simulated'].includes(order.paymentStatus) && (
+            <section aria-label="Temporary checkout QR">
+              <h4>Open Washing Machi website</h4>
+              <img src="/washing-machi-website-qr.png" width="240" height="240" alt="QR code linking to https://washingmachi.vercel.app" style={{ maxWidth: '100%', height: 'auto' }} />
+              <p><a href="https://washingmachi.vercel.app" target="_blank" rel="noreferrer">washingmachi.vercel.app</a></p>
+              <p className="formNote">Temporary website QR — scanning does not make a payment. Please pay ₹{order.price} at the counter. Your order remains unpaid until the shop records payment.</p>
+            </section>
+          )}
           <button className="button dark" type="button" onClick={() => { setOrder(null); setCheckoutOrder(null); }}>Start a new order <ArrowRight size={16} /></button>
         </div>
       ) : (
         <form onSubmit={checkout}>
           <fieldset disabled={pending || Boolean(checkoutOrder)}>
+            <label>1. Customer name<input name="name" autoComplete="name" maxLength={80} required /></label>
+            <label>2. Mobile number<input type="tel" name="phone" autoComplete="tel" placeholder="10-digit Indian mobile" pattern="(?:\+91[ -]?)?[6-9][0-9]{9}" maxLength={14} required /></label>
+            <label>3. Email address<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>
             <div className="fields">
               <label>Service<select value={service} onChange={event => setService(event.target.value)}>
                 {Object.entries(services).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
               </select></label>
-              <label>Load weight (kg)<input type="number" min="0.1" step="0.1" required value={weight} onChange={event => setWeight(event.target.value)} /></label>
+              <label>Load weight (kg)<input type="number" min="0.1" max={service === 'wash' ? 600 : 4} step="0.1" required value={weight} onChange={event => setWeight(event.target.value)} /></label>
             </div>
             <div className="quote" aria-live="polite">
-              {tier ? <><span>Up to {tier[0]} kg</span><strong>₹{tier[1]}</strong></> : <span>Enter a weight up to {services[service].tiers.at(-1)[0]} kg.</span>}
-            </div>
-            <div className="fields">
-              <label>Name<input name="name" autoComplete="name" maxLength={80} required /></label>
-              <label>Mobile number<input type="tel" name="phone" autoComplete="tel" placeholder="10-digit Indian mobile" maxLength={14} required /></label>
+              {tier ? <><span>{service === 'wash' ? `${tier[2]} ${tier[2] === 1 ? 'wash' : 'washes'} · ${tier[0]} kg billing capacity` : `Up to ${tier[0]} kg`}</span><strong>₹{tier[1]}</strong></> : <span>Enter a valid weight in 0.1 kg increments (maximum {service === 'wash' ? 600 : 4} kg).</span>}
             </div>
                         <label>Payment<select name="payment">{online && <option value="razorpay">Pay online with Razorpay</option>}<option value="counter">Pay at counter</option>{!online && <option value="demo">Simulate online payment</option>}</select></label>
           </fieldset>
