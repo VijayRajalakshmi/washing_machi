@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.next-*/
+out/
+.laundry-orders/
+.env
+.env.local
+.env.*.local
+.vercel
